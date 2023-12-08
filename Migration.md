@@ -171,3 +171,10 @@ Components have been harmonized with the atoms in terms of their argument patter
 ## Import
 
 A notable introduction to the framework is the new Import module, which facilitates dynamic module loading. This feature empowers developers to load modules on demand. To leverage this functionality, the imported module must be the default export of the respective module.
+
+```javascript 
+// Next Version Atom Composition Example
+Import({
+    src: '/module/path.js'
+})
+```
