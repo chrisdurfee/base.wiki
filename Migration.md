@@ -107,18 +107,26 @@ One of the standout transformations is the transition of the atom object. It no 
 // Atom Example
 const Div = Atom((props, children) =>
 {
-	return {tag: 'div', ...props, children};
+    return {tag: 'div', ...props, children};
 });
 
-let layout = Div({class: 'text'}) // props only
-layout = Div('test') // text child only
-layout = Div([]) // array child only
+// props only
+let layout = Div({class: 'text'});
 
-layout = Div({class: 'text'}, 'test') // props and text child
+// text child only
+layout = Div('test');
+
+// array child only
+layout = Div([]);
+
+// props and text child
+layout = Div({class: 'text'}, 'test');
+
+// props and array child
 layout = Div({class: 'text'}, [
     Div('test'),
     Div('test')
-]) // props and array child
+]);
 ```
 
 ## Version 2.6.0 atoms
