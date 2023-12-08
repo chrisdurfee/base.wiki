@@ -140,8 +140,6 @@ Section({
             nest: [
                 Header({
                     nest: [
-
-
                         H1({
                             text: 'Title'
                         })
