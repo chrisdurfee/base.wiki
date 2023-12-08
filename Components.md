@@ -1,0 +1,191 @@
+# Components Documentation
+
+## Reusable Layouts
+
+### Overview
+Components are encapsulated layouts integrating both presentation and functionality. Utilizing a class-based design, they allow for multiple instances of the same component within a single application.
+
+### Extensible Components
+Components are designed to be extensible, supporting layering with abstract types to efficiently reduce code duplication.
+
+## Property Injection
+
+### Methodology
+For configuration, components utilize a "props" object in their constructor, structured as key-value pairs. These properties are accessible within the component.
+
+```javascript
+const page = new Page({
+    key: 'value' // Customizable property name
+});
+```
+
+The 'key' in this instance is directly accessible within the component.
+
+```javascript
+class Page extends Component 
+{
+    render() 
+    {
+        // Renders a div with a class name based on 'key' value
+        return { class: this.key };
+    }
+}
+```
+
+## Native Rendering
+
+### Design Principle
+Components use JavaScript object literals for layout markup, eliminating the need for a build or compile process. This framework is client-side render-centric.
+
+### Component Creation
+There are multiple approaches to create a component, including extending the `Component` class, using functions, or the Jot API.
+
+## Jot Shorthand Components
+
+### Introduction
+Jot is an API simplifying component creation, usable for both stateless and state components.
+
+## Component Types
+
+### Stateless Components
+Stateless components, ideal for simple layouts with minimal functionality, are lightweight yet reusable.
+
+#### Stateless Arrow Function
+Utilizes an arrow function with function props, accessible via the "props" parameter.
+
+```javascript
+const Item = (props) => ({
+    class: 'page',
+    text: props.text
+});
+```
+
+#### Stateless Jot without Props
+Uses Jot shorthand without props.
+
+```javascript
+const ItemJot = Jot({ class: 'page' });
+```
+
+#### Stateless Jot with Props
+Employs Jot shorthand with props access.
+
+```javascript
+const ItemJotObject = Jot(
+{
+    render() 
+    {
+        return { class: 'page', text: this.text };
+    }
+});
+```
+
+### State Components
+State components, using the Jot API, can access component properties.
+
+```javascript
+const JotComponent = Jot(
+{
+    state: 
+    { 
+        fullscreen: true 
+    },
+
+    render() 
+    { 
+        return { 
+            class: 'page', 
+            text: this.text 
+        }; 
+    }
+});
+```
+
+### Lifecycle and Event Methods
+Jot API supports lifecycle and event methods with shorthand aliases.
+
+## Component Lifecycle
+
+### Lifecycle Stages
+Components undergo creation, setup, rendering, and destruction, with methods corresponding to each lifecycle stage.
+
+```javascript
+class Page extends Component 
+{
+    onCreated() { /* constructor actions */ }
+    beforeSetup() { /* pre-render actions */ }
+    afterSetup() { /* post-setup actions */ }
+    beforeDestroy() { /* pre-destruction cleanup */ }
+}
+```
+
+## Remote Events
+
+### Event Handling
+To handle external events, override the "setupEvents" method.
+
+```javascript
+setupEvents() 
+{
+    return [
+        // Format: [event, element, callback, capture]
+        ['event-name', element, (e) => {}, false]
+    ];
+}
+```
+
+## Component Scope
+
+### Scope Management
+Components create a scope shared with nested atoms, with nested components establishing a new scope.
+
+## Component Data
+
+### Data Binding
+Components may include a bindable data source in a "data" property, set before rendering.
+
+```javascript
+class Page extends Component 
+{
+    onCreated() 
+    { 
+        this.data = new Data(); 
+    }
+}
+```
+
+## Component State
+
+### State Management
+Components can have states, with a method to declare these states.
+
+```javascript
+setupStates() 
+{
+    return { 
+        count: 0 
+    }; // Adds a bindable state property
+}
+```
+
+## Context Management
+
+### Context Usage
+A "context" object is shared across all nested components and atoms, avoiding prop-drilling.
+
+```javascript
+setContext(context) 
+{
+    return { data: Data() };
+}
+```
+
+## Rendering Components
+
+### Standard Render
+For rendering, instantiate the component and pass it to the base builder's render method.
+
+```javascript
+const item = new ItemJot();
+Builder.render(item, document.body);
+```
