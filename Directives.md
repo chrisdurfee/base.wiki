@@ -1,0 +1,394 @@
+# Element Directives
+
+## Overview
+Directives are specialized helpers within our element model, designed to simplify and address common implementation patterns effectively.The framework comes with default directives but the Directives system is extensible and allow for custom directives to be added.
+
+## Caching Elements
+Utilizing the `cache` directive, elements can be instantiated once and stored within the parent component, thereby enhancing element selection efficiency by negating the need for repetitive querying.
+
+```javascript
+{
+    cache: 'propertyName'
+}
+```
+
+Cached elements are accessible via the designated property on the parent component post-render.
+
+```javascript
+// in a component
+afterSetup() 
+{
+    this.propertyName.style = 'background-color: red;';
+}
+```
+
+Note: The `panel` property is reserved for caching the root element in every component.
+
+## Atom Types
+Atoms are versatile entities within our architecture and can be created through various methods.
+
+### On Element Created
+The `onCreated` callback is invoked with the new DOM element upon creation.
+
+```javascript
+{
+    /**
+     * This will be invoked when the element is created.
+     * 
+     * @param {HTMLElement} element
+     * @returns {void}
+     */
+    onCreated(element) 
+    {
+        // Element object is accessible here
+    }
+}
+```
+
+### On Element Created
+The `onDestroyed` callback is invoked with the new DOM element before removal.
+
+```javascript
+{
+    /**
+     * This will be invoked when the element before removal.
+     * 
+     * @param {HTMLElement} element
+     * @returns {void}
+     */
+    onDestroyed(element) 
+    {
+        // Element object is accessible here
+    }
+}
+```
+
+### Add HTML String to Element
+An HTML string can be directly injected into an element.
+
+```javascript
+{
+    html: '<div class="page"></div>'
+}
+```
+
+### Dynamic Routes
+The `route` directive enables elements to alter their content dynamically, responding to the application's routing logic.
+
+```javascript
+// Single route example
+{
+    route: {
+        uri: '/page/:id?',
+        component: new Page(),
+        title: 'Page'
+    }
+}
+
+// Multiple routes example
+{
+    route: [
+        // ...
+    ]
+}
+```
+
+Routes must be linked to a component, with `uri` and `title` as optional attributes. If no `uri` is specified, the route will be treated as a default route.
+
+#### Route URI
+URIs are appended to the base URL established by the application router.
+
+#### Route Patterns
+URIs support wildcards, mandatory parameters, and optional parameters.
+
+```javascript
+// Examples of route patterns
+{
+    uri: '/client*' // Wildcard pattern
+    // or
+    uri: '/client/:id' // Mandatory parameter
+    // or
+    uri: '/client/:id?' // Optional parameter
+}
+```
+
+#### Route Persistence
+The `persist` property determines if the layout should be retained across reroutes.
+
+```javascript
+{
+    persist: true
+}
+```
+
+Issues with persistence often arise from data sources initialized in `beforeSetup`. Adjusting the persistence flag or initializing data in `onCreated` can mitigate these issues.
+
+### Injected Route Object
+Components routed via a `route` or `switch` gain a `route` property, binding route parameters to the component's scope.
+
+### Switch Routes
+The `switch` directive operates similarly to `route` but only renders the first matching route.
+
+```javascript
+{
+    switch: [
+        // ...
+    ]
+}
+```
+
+## Binding to Data
+Bindable elements can be linked to data sources, enabling two-way data binding.
+
+### Bind without Filter
+Direct binding to a component's data source is straightforward.
+
+```javascript
+// Binding to "data" property of a component
+Input({
+    bind: 'count'
+})
+```
+
+### Binding to Attributes
+Override the default binding attribute by specifying it in the `bind` directive.
+
+```javascript
+// Binding an anchor element's href attribute
+A({
+    bind: 'href:count'
+})
+```
+
+### Complex Binds
+An array passed to `bind` can modify binding behavior, including filters.
+
+```javascript
+// Bind with a filter string
+{
+    bind: ['count', 'the filter [[value]]']
+}
+
+// Bind using a callback function
+{
+    bind: ['count', (value) => Math.round(value)]
+}
+```
+
+### Custom Data for Bind
+Override the default data source by specifying it before the property name.
+
+```javascript
+// Binding to a custom data source
+{
+    bind: [this.route, 'id', (value) => `the user id: ${value}`]
+}
+```
+
+### On-Sets and On-States
+Respond to data or state changes with `onSet` or `onState`.
+
+```javascript
+// Example of onSet adding/removing classes
+{
+    onSet: ['property', {
+        'adding-class-name': 'value'
+        // ...
+    }]
+}
+```
+
+### Reactive Layouts
+Re-render layout content upon data or state updates.
+
+```javascript
+// Example of onState re-rendering content
+{
+    /**
+     * This will be invoked when the state is updated.
+     * 
+     * @param {mixed} value
+     * @param {HTMLElement} element
+     * @returns {mixed}
+     */
+    onState: ['propertyName', (value, ele) => 
+    {
+        // Return layout object based on the value
+        return (value === 'something')? Header() : Div(value);
+    }],
+
+    /**
+     * This will be invoked when the data is updated.
+     * 
+     * @param {mixed} value
+     * @param {HTMLElement} element
+     * @returns {void}
+     */
+    onSet: ['propertyName', (ele, value) => 
+    {
+        // Return layout object based on the value
+        return (value === 'something')? Header() : Div(value);
+    }]
+}
+```
+
+### Multiple On Sets or On States
+Multiple directives can be combined within a single array.
+
+```javascript
+// Array of onStates
+{
+    onState: [
+        // ...
+    ]
+}
+```
+
+### Watchers
+Watchers provide one-way data binding, capable of observing and responding to data changes. Any bindable data source can be watched on any attribute by setting a "[[propName]]" placeholder.
+
+```javascript 
+// Attribute watcher
+Div({class: '[[propName]]'})
+```
+
+```javascript 
+// Multi-attribute watching
+A({href: '/account/user/[[userId]]'}, '[[userName]] and [[age]]')
+```
+
+```javascript 
+// Custom data watching
+Div({class: ['[[propName]]', data]})
+```
+
+```javascript 
+// Multi-data watcher
+Div({class: ['[[propName]] [[otherPropName]]', [data, otherData]]})
+```
+
+```javascript 
+// With callback
+const callBack = ([propName, otherProp]) =>
+{
+    const active = propName === true? 'active' : 'inactive';
+    return `${active} ${otherProp}}`;
+};
+
+Div({class: ['[[propName]] [[otherPropName]]', [data, otherData], callBack]})
+```
+
+The `watch` directive can be used to customize the behavior of watchers.
+
+```javascript
+// Multi-property string updating
+{
+    watch: 'this is the data [[id]] and this is the name: [[name]]'
+}
+
+// Shorthand syntax for watchers
+{
+    watch: ['[[id]]', data, 'href']
+}
+
+// Custom watcher with aattribute
+{
+    watch: {
+        attr: 'href',
+        value: ['[[id]]', data]
+    }
+}
+
+// Custom watcher with callback
+{
+    watch: {
+        value: ['[[id]]', data],
+        callback: (values, ele) => 
+        {
+            // do something with the values
+        }
+    }
+}
+```
+
+### Use Parent, Use Data, and Use State
+Gain access to the parent's scope within an atom.
+
+```javascript
+// Accessing parent component, data, or state
+{
+    useParent(parent) 
+    {
+        // Access parent component
+    }
+}
+```
+
+### Add State
+Introduce new state properties to the parent component from an atom.
+
+```javascript
+// Adding state to parent
+{
+    addState(parentState) 
+    {
+        return {
+            state: 'value'
+        };
+    }
+}
+```
+
+### Context
+Utilize `context` to share data across all nested components and atoms without prop drilling.
+
+```javascript
+// Example of using context in an atom
+{
+    context: (context) => ({
+        text: context.data.get('name')
+    })
+}
+```
+
+### Map Array as Children
+Map an array to an element as child elements, either components or atoms.
+
+```javascript
+// Mapping an array to child elements
+{
+    map: [items, (item, index) => new Item(item)]
+}
+```
+
+### For Each Array as Children on Bindable Data
+The for directive will map all the items in a bindable array. This will automatically update the children when the array changes.
+
+```javascript
+// Mapping an array to child elements
+{
+    /**
+     * This will be invoked when the data is updated.
+     * 
+     * @param {mixed} item the item in the array
+     * @param {number} index the index of the item in the array
+     * @param {object} scopedData a locally scoped and bi-directionally bindable data object
+     * @returns {mixed}
+     */
+    for: ['propName', (item, index, scopedData) => new Item(item)]
+}
+```
+
+### Accessibility with Aria
+Enhance element accessibility by adding ARIA attributes.
+
+```javascript
+// ARIA attributes example
+{
+    'aria-valuemin': 0
+    // or 
+    aria: {
+        'valuemin': 0
+    }
+}
+```
