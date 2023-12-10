@@ -24,9 +24,6 @@ afterSetup()
 
 Note: The `panel` property is reserved for caching the root element in every component.
 
-## Atom Types
-Atoms are versatile entities within our architecture and can be created through various methods.
-
 ### On Element Created
 The `onCreated` callback is invoked with the new DOM element upon creation.
 
