@@ -1,10 +1,10 @@
 # Base Framework
 
-**Version**: 3.0.4
+**Version**: 3.0.123
 
 ## Framework Overview
 
-Our goal with Base is to solve many client-side rendering issues. Base focuses on reusability, scalability, and performance.
+Our goal with Base is to solve many client-side and Server-side rendering issues. Base focuses on reusability, scalability, and performance.
 
 Base has a core that supports adding and removing events, custom events, data-tracking, element class and attribute modifying, object and type utils, etc.
 
