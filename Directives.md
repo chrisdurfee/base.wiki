@@ -16,7 +16,7 @@ Cached elements are accessible via the designated property on the parent compone
 
 ```javascript
 // in a component
-afterSetup() 
+afterSetup()
 {
     this.propertyName.style = 'background-color: red;';
 }
@@ -31,29 +31,53 @@ The `onCreated` callback is invoked with the new DOM element upon creation.
 {
     /**
      * This will be invoked when the element is created.
-     * 
+     *
      * @param {HTMLElement} element
      * @returns {void}
      */
-    onCreated(element) 
+    onCreated(element)
     {
         // Element object is accessible here
     }
 }
 ```
 
-### On Element Created
+### On Element Destroyed
 The `onDestroyed` callback is invoked with the new DOM element before removal.
 
 ```javascript
 {
     /**
      * This will be invoked when the element before removal.
-     * 
+     *
      * @param {HTMLElement} element
      * @returns {void}
      */
-    onDestroyed(element) 
+    onDestroyed(element)
+    {
+        // Element object is accessible here
+    }
+}
+```
+
+### Debug an Element
+The `debug` property can be set to `true` to log the element, parent component, and layout to the console.
+
+```javascript
+{
+    debug: true
+}
+```
+
+```javascript
+{
+    /**
+     * This will be invoked when the element before removal.
+     *
+     * @param {HTMLElement} element
+     * @returns {void}
+     */
+    onDestroyed(element)
     {
         // Element object is accessible here
     }
@@ -203,12 +227,12 @@ Re-render layout content upon data or state updates.
 {
     /**
      * This will be invoked when the state is updated.
-     * 
+     *
      * @param {mixed} value
      * @param {HTMLElement} element
      * @returns {mixed}
      */
-    onState: ['propertyName', (value, ele) => 
+    onState: ['propertyName', (value, ele) =>
     {
         // Return layout object based on the value
         return (value === 'something')? Header() : Div(value);
@@ -216,12 +240,12 @@ Re-render layout content upon data or state updates.
 
     /**
      * This will be invoked when the data is updated.
-     * 
+     *
      * @param {mixed} value
      * @param {HTMLElement} element
      * @returns {void}
      */
-    onSet: ['propertyName', (ele, value) => 
+    onSet: ['propertyName', (ele, value) =>
     {
         // Return layout object based on the value
         return (value === 'something')? Header() : Div(value);
@@ -244,27 +268,27 @@ Multiple directives can be combined within a single array.
 ### Watchers
 Watchers provide one-way data binding, capable of observing and responding to data changes. Any bindable data source can be watched on any attribute by setting a "[[propName]]" placeholder.
 
-```javascript 
+```javascript
 // Attribute watcher
 Div({class: '[[propName]]'})
 ```
 
-```javascript 
+```javascript
 // Multi-attribute watching
 A({href: '/account/user/[[userId]]'}, '[[userName]] and [[age]]')
 ```
 
-```javascript 
+```javascript
 // Custom data watching
 Div({class: ['[[propName]]', data]})
 ```
 
-```javascript 
+```javascript
 // Multi-data watcher
 Div({class: ['[[propName]] [[otherPropName]]', [data, otherData]]})
 ```
 
-```javascript 
+```javascript
 // With callback
 const callBack = ([propName, otherProp]) =>
 {
@@ -300,7 +324,7 @@ The `watch` directive can be used to customize the behavior of watchers.
 {
     watch: {
         value: ['[[id]]', data],
-        callback: (values, ele) => 
+        callback: (values, ele) =>
         {
             // do something with the values
         }
@@ -309,14 +333,23 @@ The `watch` directive can be used to customize the behavior of watchers.
 ```
 
 ### Use Parent, Use Data, and Use State
-Gain access to the parent's scope within an atom.
+Gain access to the parent's scope within an atom and add additional layout to the parent
+element with information used by the parent component.
 
 ```javascript
 // Accessing parent component, data, or state
 {
-    useParent(parent) 
+    useParent(parent)
     {
         // Access parent component
+        const route = parent.route;
+        const album = route.album;
+
+        return Div([
+            Header([
+                H1(album)
+            ])
+        ]);
     }
 }
 ```
@@ -327,12 +360,25 @@ Introduce new state properties to the parent component from an atom.
 ```javascript
 // Adding state to parent
 {
-    addState(parentState) 
+    addState(parentState)
     {
         return {
             state: 'value'
         };
     }
+}
+```
+
+### Add Events
+Introduce new remote events to the parent component from an atom.
+
+```javascript
+// Adding event to parent
+{
+    addEvent: ['click', document, (e, parent) =>
+    {
+
+    }]
 }
 ```
 
@@ -366,7 +412,7 @@ The for directive will map all the items in a bindable array. This will automati
 {
     /**
      * This will be invoked when the data is updated.
-     * 
+     *
      * @param {mixed} item the item in the array
      * @param {number} index the index of the item in the array
      * @param {object} scopedData a locally scoped and bi-directionally bindable data object
@@ -383,7 +429,7 @@ Enhance element accessibility by adding ARIA attributes.
 // ARIA attributes example
 {
     'aria-valuemin': 0
-    // or 
+    // or
     aria: {
         'valuemin': 0
     }
