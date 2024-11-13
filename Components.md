@@ -14,22 +14,39 @@ Components are designed to be extensible, supporting layering with abstract type
 For configuration, components utilize a "props" object in their constructor, structured as key-value pairs. These properties are accessible within the component.
 
 ```javascript
-const page = new Page({
-    key: 'value' // Customizable property name
+const page = new Page({ key: 'value' // Customizable property name
 });
 ```
 
 The 'key' in this instance is directly accessible within the component.
 
 ```javascript
-class Page extends Component 
+class Page extends Component
 {
-    render() 
+    render()
     {
         // Renders a div with a class name based on 'key' value
         return { class: this.key };
     }
 }
+```
+A "props" object and a children array can be passed to the constructor of the component. They should be passed in the order of "props" first and then the children array. Components also allow the "props" object to be omitted and only pass children array.
+
+```javascript
+
+// props only
+new Page({class: 'text'});
+
+// array child only
+new Page([
+    Div('test')
+]);
+
+// props and array children
+new Page({class: 'text'}, [
+    Div('test'),
+    Div('test')
+]);
 ```
 
 ## Native Rendering
@@ -73,7 +90,7 @@ Employs Jot shorthand with props access.
 ```javascript
 const ItemJotObject = Jot(
 {
-    render() 
+    render()
     {
         return { class: 'page', text: this.text };
     }
@@ -86,17 +103,17 @@ State components, using the Jot API, can access component properties.
 ```javascript
 const JotComponent = Jot(
 {
-    state: 
-    { 
-        fullscreen: true 
+    state:
+    {
+        fullscreen: true
     },
 
-    render() 
-    { 
-        return { 
-            class: 'page', 
-            text: this.text 
-        }; 
+    render()
+    {
+        return {
+            class: 'page',
+            text: this.text
+        };
     }
 });
 ```
@@ -110,7 +127,7 @@ Jot API supports lifecycle and event methods with shorthand aliases.
 Components undergo creation, setup, rendering, and destruction, with methods corresponding to each lifecycle stage.
 
 ```javascript
-class Page extends Component 
+class Page extends Component
 {
     onCreated() { /* constructor actions */ }
     beforeSetup() { /* pre-render actions */ }
@@ -125,7 +142,7 @@ class Page extends Component
 To handle external events, override the "setupEvents" method.
 
 ```javascript
-setupEvents() 
+setupEvents()
 {
     return [
         // Format: [event, element, callback, capture]
@@ -145,11 +162,11 @@ Components create a scope shared with nested atoms, with nested components estab
 Components may include a bindable data source in a "data" property, set before rendering.
 
 ```javascript
-class Page extends Component 
+class Page extends Component
 {
-    onCreated() 
-    { 
-        this.data = new Data(); 
+    onCreated()
+    {
+        this.data = new Data();
     }
 }
 ```
@@ -160,10 +177,10 @@ class Page extends Component
 Components can have states, with a method to declare these states.
 
 ```javascript
-setupStates() 
+setupStates()
 {
-    return { 
-        count: 0 
+    return {
+        count: 0
     }; // Adds a bindable state property
 }
 ```
@@ -174,7 +191,7 @@ setupStates()
 A "context" object is shared across all nested components and atoms, avoiding prop-drilling.
 
 ```javascript
-setContext(context) 
+setContext(context)
 {
     return { data: Data() };
 }
