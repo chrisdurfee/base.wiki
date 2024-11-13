@@ -463,3 +463,34 @@ Enhance element accessibility by adding ARIA attributes.
     }
 }
 ```
+
+## Cusotm Directives
+Custom directives can be added to the framework to extend the functionality of the framework. The custom directive is a function that is called with the element and the value of the directive.
+
+```javascript
+import { Directives } from "@base-framework/base";
+
+/**
+ * This will add an event to the parent events.
+ *
+ * @param {object} ele
+ * @param {*} data
+ * @param {object} parent
+ * @returns {void}
+ */
+export const debug = (ele, data, parent) =>
+{
+    if (!parent)
+    {
+        return;
+    }
+
+    const layout = (parent._layout)? parent._layout : parent.render();
+    console.log('Debug: ', 'ele: ', ele);
+    console.log('Data: ', data);
+    console.log('Layout: ', layout);
+    console.log('parent: ', parent);
+};
+
+Directives.add('debug', debug);
+```
