@@ -406,7 +406,7 @@ Utilize `context` to share data across all nested components and atoms without p
 // Example of using context in an atom
 {
     context: (context) => ({
-        text: context.data.get('name')
+        text: context.data.name
     })
 }
 ```
@@ -418,6 +418,17 @@ Map an array to an element as child elements, either components or atoms.
 // Mapping an array to child elements
 {
     map: [items, (item, index) => new Item(item)]
+}
+```
+
+## Dataset
+The `dataset` directive allows for the addition of data attributes to bind to bindable data to
+update the dataset value when the data chnages.
+
+```javascript
+{
+    // the state key name, the data property name, the value to match, and the value to add when true
+    dataSet: ['selected', ['state', value, 'active']],
 }
 ```
 
