@@ -28,7 +28,7 @@ Multiple attributes and directives can be included within a single element objec
 ```javascript
 {
     class: 'page',
-    click(e) 
+    click(e)
     {
         // Click event listener
     },
@@ -72,7 +72,7 @@ Event listeners can be added by setting the event name in lowercase:
 
 ```javascript
 {
-    mousemove(e) 
+    mousemove(e)
     {
         // Event handler
     }
@@ -107,7 +107,7 @@ Children can be nested within an element in two ways:
 ```javascript
 {
     nest: [
-        { class: 'page' }, 
+        { class: 'page' },
         { class: 'page' }
     ]
 }
@@ -141,9 +141,9 @@ Properties or children set as undefined or null are not added to the element:
 Components can be nested within others:
 
 ```javascript
-class Post extends Component 
+class Post extends Component
 {
-    render() 
+    render()
     {
         return {
             postPage: new Page({ class: 'page' }),
@@ -159,7 +159,7 @@ Nested components receive a 'parent' property:
 
 ```javascript
 // Inside a component
-afterSetup() 
+afterSetup()
 {
     this.parent.data.get('name');
 }
@@ -170,9 +170,9 @@ afterSetup()
 Components define the scope for their nested layouts:
 
 ```javascript
-class Page extends Component 
+class Page extends Component
 {
-    render() 
+    render()
     {
         return {
             bind: 'count',
@@ -181,3 +181,33 @@ class Page extends Component
     }
 }
 ```
+
+## Scalability
+To keep the codebase scalable, use Atoms to reuse elements across components:
+
+```javascript
+const Button = Atom((props, children) => ({
+    tag: 'button',
+    ...props,
+    children
+}));
+```
+
+### Illustrative Example of a Complex Layout
+```javascript
+class Page extends Component
+{
+    render()
+    {
+        return Section([
+            Article({ class: 'post' }, [
+                Header([
+                    H1('Title')
+                ]),
+                Button({ class: 'primary' }, 'Click Me')
+            ])
+        ]);
+    }
+}
+```
+
