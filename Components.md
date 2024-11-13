@@ -58,7 +58,7 @@ class Page extends Component
     {
         // Renders a div with a class name based on 'key' value
         return {
-            class: this.key
+            class: this.key,
             children: this.children
         };
     }
