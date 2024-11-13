@@ -14,8 +14,8 @@ Components are designed to be extensible, supporting layering with abstract type
 For configuration, components utilize a "props" object in their constructor, structured as key-value pairs. These properties are accessible within the component.
 
 ```javascript
-const page = new Page({ key: 'value' // Customizable property name
-});
+// Customizable property name
+const page = new Page({ key: 'value' });
 ```
 
 The 'key' in this instance is directly accessible within the component.
