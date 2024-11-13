@@ -125,5 +125,18 @@ Atoms have access to directives to make them more poeerful. Directives are funct
 
 ```javascript
 {
-    bind: 'count'
+    // data binding
+    bind: 'count',
+
+    // data watching and layout updating
+    onSet: ['login', (value) =>
+        {
+            return (value)
+            ?
+            App()
+            :
+            Login();
+        }
+    ]
 }
+```
