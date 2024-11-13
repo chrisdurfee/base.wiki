@@ -49,6 +49,22 @@ new Page({class: 'text'}, [
 ]);
 ```
 
+The props and children can be accessible within the component.
+
+```javascript
+class Page extends Component
+{
+    render()
+    {
+        // Renders a div with a class name based on 'key' value
+        return {
+            class: this.key
+            children: this.children
+        };
+    }
+}
+```
+
 ## Native Rendering
 
 ### Design Principle
