@@ -168,7 +168,7 @@ setupEvents()
 ```
 
 ## Parent Accessing
-The component can access the parent component by calling the "parent" property.
+The component can access it's parent component by calling the "parent" property.
 
 ```javascript
 class Page extends Component
@@ -191,7 +191,29 @@ class Page extends Component
 ## Component Scope
 
 ### Scope Management
-Components create a scope shared with nested atoms, with nested components establishing a new scope.
+Components create a scope shared with nested atoms, with nested components establishing a new scope. Any data, states, routes, or context are shared within the scope.
+
+```javascript
+class Page extends Component
+{
+    setData()
+    {
+        return new Data({
+            count: 0
+        });
+    },
+
+    render()
+    {
+        return Div([
+            SecondaryButton({
+                // This atom will bind to the parent components data count property.
+                bind: 'count',
+            })
+        ]);
+    }
+}
+```
 
 ## Component Data
 
