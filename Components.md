@@ -8,6 +8,36 @@ Components are encapsulated layouts integrating both presentation and functional
 ### Extensible Components
 Components are designed to be extensible, supporting layering with abstract types to efficiently reduce code duplication.
 
+```javascript
+import { Component } from "@base-framework/base";
+
+class Page extends Component
+{
+    render()
+    {
+        return Div([
+            SecondaryButton({ text: 'Click Me' })
+        ]);
+    }
+}
+```
+## Component Nesting
+Components can be nested within other components, allowing for complex layouts with multiple layers of components.
+
+```javascript
+import { Component } from "@base-framework/base";
+
+class Page extends Component
+{
+    render()
+    {
+        return Div([
+            new BlogArticle(),
+        ]);
+    }
+}
+```
+
 ## Property Injection
 
 ### Methodology
@@ -68,7 +98,7 @@ class Page extends Component
 ## Native Rendering
 
 ### Design Principle
-Components use JavaScript object literals for layout markup, eliminating the need for a build or compile process. This framework is client-side render-centric.
+Components use JavaScript object literals for layout markup, eliminating the need for a build or compile process.
 
 ### Component Creation
 There are multiple approaches to create a component, including extending the `Component` class, using functions, or the Jot API.
