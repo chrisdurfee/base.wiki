@@ -282,7 +282,7 @@ Div({class: ['[[propName]]', data]})
 
 ```javascript
 // Multi-data watcher
-Div({class: ['[[propName]] [[otherPropName]]', [data, otherData]]})
+Div({class: [`[[propName]] [[otherPropName]]`, [data, otherData]]})
 ```
 
 ```javascript
