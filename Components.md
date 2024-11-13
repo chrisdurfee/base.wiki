@@ -185,7 +185,8 @@ class Page extends Component
 ## Remote Events
 
 ### Event Handling
-To handle external events, override the "setupEvents" method.
+To handle external events, override the "setupEvents" method. These will be automatically added when the component is rendered
+and will be removed when the component is destroyed.
 
 ```javascript
 setupEvents()
