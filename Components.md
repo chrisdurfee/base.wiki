@@ -282,8 +282,61 @@ Components can have states, with a method to declare these states.
 setupStates()
 {
     return {
-        count: 0
+        count: 0,
+        name: 'John Doe',
     }; // Adds a bindable state property
+}
+
+/**
+ * If you want to perform an action when the state chnages, a callBack can be added.
+ */
+setupStates()
+{
+    return {
+        count: {
+            state: 0,
+            callBack: (value) =>
+            {
+                console.log('Count changed to: ', value);
+            }
+        }
+    };
+}
+```
+
+Components can listen to other components' state by using the remotes property.
+
+```javascript
+setupStates()
+{
+    return {
+        count: {
+            state: 0,
+
+            /**
+             * This will listen to the parent component state count and set the value to the child
+             * state.
+             *
+             * This is bi-directional, meaning if the parent or child state changes, both statse will
+             * be synced.
+             */
+            remotes: [
+                {
+                    count: null, // this will accept the parents count state as the default
+                    active: true, // this will bind to the parents active state and set to true
+                    id: this.parnent.getId() // this will bind to the parent component state count
+                },
+
+                /**
+                 * more remote states can be added.
+                 */
+                {
+                    authed: false,
+                    id: this.parent.parent.getId()
+                }
+            ]
+        }
+    };
 }
 ```
 
@@ -295,16 +348,24 @@ A "context" object is shared across all nested components and atoms, avoiding pr
 ```javascript
 setContext(context)
 {
-    return { data: Data() };
+    return { data: new Data() };
 }
 ```
 
 ## Rendering Components
 
 ### Standard Render
-For rendering, instantiate the component and pass it to the base builder's render method.
+For rendering on either the browser or server, instantiate the component and pass it to the base builder's render method.
 
 ```javascript
 const item = new ItemJot();
 Builder.render(item, document.body);
+
+/**
+ * If the component is a child of another component, the parent component should be passed as the
+ * third argument.
+ */
+const parentComponent = new ParentComponent();
+const item = new ItemJot();
+Builder.render(item, document.body, parentComponent);
 ```
