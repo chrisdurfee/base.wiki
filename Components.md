@@ -217,6 +217,33 @@ class Page extends Component
         ]);
     }
 }
+
+/**
+ * Deep data nesting is supported.
+ */
+class Page extends Component
+{
+    setData()
+    {
+        /**
+         * This data can support deep nesting.
+         */
+        return new Data({
+            count: 0,
+            user: {
+                name: 'John Doe',
+                age: 30,
+            }
+        });
+    }
+
+    render()
+    {
+        return Div([
+            Div(this.data.user.name),
+        ]);
+    }
+}
 ```
 
 ## Component Scope
@@ -242,21 +269,6 @@ class Page extends Component
                 bind: 'count',
             })
         ]);
-    }
-}
-```
-
-## Component Data
-
-### Data Binding
-Components may include a bindable data source in a "data" property, set before rendering.
-
-```javascript
-class Page extends Component
-{
-    onCreated()
-    {
-        this.data = new Data();
     }
 }
 ```
