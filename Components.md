@@ -188,6 +188,37 @@ class Page extends Component
 }
 ```
 
+## Component Data
+Components can have a "Data" source added to share bindable data with it and it's direct atoms. The data source can be set in the "setData" method.
+
+```javascript
+class Page extends Component
+{
+    setData()
+    {
+        return new Data({
+            count: 0
+        });
+    }
+}
+```
+
+The data source can be accessed within the component. It should always be set the the "data" property.
+
+```javascript
+class Page extends Component
+{
+    render()
+    {
+        return Div([
+            SecondaryButton({
+                label: this.data.count
+            })
+        ]);
+    }
+}
+```
+
 ## Component Scope
 
 ### Scope Management
