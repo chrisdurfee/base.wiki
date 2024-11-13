@@ -167,6 +167,27 @@ setupEvents()
 }
 ```
 
+## Parent Accessing
+The component can access the parent component by calling the "parent" property.
+
+```javascript
+class Page extends Component
+{
+    render()
+    {
+        return Div([
+            SecondaryButton({
+                click: (e) =>
+                {
+                    // Access the parent component
+                    this.parent.method();
+                }
+            })
+        ]);
+    }
+}
+```
+
 ## Component Scope
 
 ### Scope Management
