@@ -69,21 +69,6 @@ The `debug` property can be set to `true` to log the element, parent component, 
 }
 ```
 
-```javascript
-{
-    /**
-     * This will be invoked when the element before removal.
-     *
-     * @param {HTMLElement} element
-     * @returns {void}
-     */
-    onDestroyed(element)
-    {
-        // Element object is accessible here
-    }
-}
-```
-
 ### Add HTML String to Element
 An HTML string can be directly injected into an element.
 
@@ -112,6 +97,16 @@ The `route` directive enables elements to alter their content dynamically, respo
         // ...
     ]
 }
+
+// dynamic import example
+// This will load the module when the route is accessed
+{
+    route: {
+        uri: '/page/:id?',
+        import: import('./Page'),
+        title: 'Page'
+    }
+}
 ```
 
 Routes must be linked to a component, with `uri` and `title` as optional attributes. If no `uri` is specified, the route will be treated as a default route.
@@ -130,6 +125,8 @@ URIs support wildcards, mandatory parameters, and optional parameters.
     uri: '/client/:id' // Mandatory parameter
     // or
     uri: '/client/:id?' // Optional parameter
+    // or
+    uri: '/client/:id/page/:page?*' // Multiple parameters
 }
 ```
 
