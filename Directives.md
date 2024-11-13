@@ -35,7 +35,7 @@ The `onCreated` callback is invoked with the new DOM element upon creation.
      * @param {HTMLElement} element
      * @returns {void}
      */
-    onCreated(element)
+    onCreated(element, parent)
     {
         // Element object is accessible here
     }
@@ -345,6 +345,26 @@ element with information used by the parent component.
         return Div([
             Header([
                 H1(album)
+            ])
+        ]);
+    }
+}
+```
+
+## Use Data
+Access the parent component's data object within an atom.
+
+```javascript
+// Accessing parent component data
+{
+    useData(data)
+    {
+        // Access parent component data
+        const count = data.count;
+
+        return Div([
+            Header([
+                H1(count)
             ])
         ]);
     }
