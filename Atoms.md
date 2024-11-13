@@ -13,7 +13,7 @@ Atoms are globally defined and reusable entities, mirroring the nested capabilit
 Atoms can be instantiated using various methodologies:
 
 ### Function Atoms
-These atoms are instantiated with either standard functions or arrow functions, equipped with a props object to transfer properties to the atoms. 
+These atoms are instantiated with either standard functions or arrow functions, equipped with a props object to transfer properties to the atoms.
 
 ```typescript
 const Div = (props, children) => ({
@@ -23,7 +23,7 @@ const Div = (props, children) => ({
 ```
 
 ### Atom Callbacks
-Atoms may be created using the Atom function, which accepts a callback function as its sole parameter. The callback function is passed a props object and children array and returns an object containing the atom's layout. 
+Atoms may be created using the Atom function, which accepts a callback function as its sole parameter. The callback function is passed a props object and children array and returns an object containing the atom's layout.
 
 ```typescript
 const Button = Atom((props, children) => ({
@@ -49,20 +49,20 @@ Event listener callbacks within atoms accept two parameters: the originating eve
 
 ### Accessing the Parent Component in an Atom
 ```typescript
-class Page extends Component 
+class Page extends Component
 {
-    render() 
+    render()
     {
         return Div([
             SecondaryButton({
                 /**
                  * This will add a click event listener to the button.
-                 * 
+                 *
                  * @param {Event} event The event object
                  * @param {Component} parent The parent component object
                  * @returns {void}
                  */
-                click(event, parent) => 
+                click(event, parent) =>
                 {
                     // Code to access the parent component
                 }
@@ -75,7 +75,7 @@ class Page extends Component
 ## Utilization of Atoms
 To leverage an atom, invoke its function and pass the requisite values via a props and children. The Atoms created with the Atom callback functions support passing optional props or children to the atom. The props object should always be first but if the atom does not require props, the children array or string can be passed as the first argument.
 
-```javascript 
+```javascript
 // props only
 Div({class: 'text'});
 
@@ -98,9 +98,9 @@ Div({class: 'text'}, [
 ```
 
 ### Example of Atom Utilization
-```typescript
+```javascript
 SecondaryButton({
-    click(e) => 
+    click(e) =>
     {
         // Handle the click event
     }
@@ -110,7 +110,7 @@ SecondaryButton({
 The implementation of atoms is aimed at enhancing the readability and modularity of extensive layouts.
 
 ### Illustrative Example of a Complex Layout
-```typescript
+```javascript
 Section([
     Article({ class: 'post' }, [
         Header([
@@ -119,3 +119,11 @@ Section([
     ])
 ])
 ```
+
+## Directives
+Atoms have access to directives to make them more poeerful. Directives are functions that can be called on an atom to actions set by the directive. The directive is called by calling the proprety name and passing the value to the directive.
+
+```javascript
+{
+    bind: 'count'
+}
