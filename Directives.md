@@ -464,6 +464,15 @@ Enhance element accessibility by adding ARIA attributes.
 }
 ```
 
+## Get ID
+The `getId` directive set an ID using the parent component's getId method to uniquely identify it even with multiple instances of the same component.
+
+```javascript
+{
+    getId: 'propertyName'
+}
+```
+
 ## Cusotm Directives
 Custom directives can be added to the framework to extend the functionality of the framework. The custom directive is a function that is called with the element and the value of the directive.
 
