@@ -281,8 +281,18 @@ Div({class: ['[[propName]]', data]})
 ```
 
 ```javascript
+// Watcher with callback
+Div({class: ['[[propName]]', (value) => `class-${value}`]})
+```
+
+```javascript
 // Multi-data watcher
 Div({class: [`[[propName]] [[otherPropName]]`, [data, otherData]]})
+```
+
+```javascript
+// Multi-data watcher with callback
+Div({class: [`[[propName]] [[otherPropName]]`, [data, otherData], (values) => `class-${values[0]} class-${values[1]}`]})
 ```
 
 ```javascript
