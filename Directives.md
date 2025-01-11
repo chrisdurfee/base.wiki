@@ -107,6 +107,16 @@ The `route` directive enables elements to alter their content dynamically, respo
         title: 'Page'
     }
 }
+
+// dynamic import example using vite
+// This will load the module when the route is accessed
+{
+    route: {
+        uri: '/page/:id?',
+        import: () => import('./Page'),
+        title: 'Page'
+    }
+}
 ```
 
 Routes must be linked to a component, with `uri` and `title` as optional attributes. If no `uri` is specified, the route will be treated as a default route.
