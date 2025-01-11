@@ -44,13 +44,13 @@ An exciting addition to the repertoire is the introduction of a new directive, k
 
 The Data modules have been revamped to incorporate the newly introduced DataProxy class. This enhancement empowers developers to bypass the legacy getter and setter methods. Instead, they can now employ dot notation to retrieve and manipulate data, with the added benefit of changes being automatically published to the dataBinder.
 
-```javascript 
+```javascript
 // Old data
 data.get('name');
 data.set('name', 'test');
 ```
 
-```javascript 
+```javascript
 // New data
 data.name;
 data.name = 'test';
@@ -60,27 +60,27 @@ data.name = 'test';
 
 A noteworthy inclusion in the update is the introduction of the watcher directive. This directive facilitates the monitoring of any attribute. To implement this functionality, developers are required to encapsulate a property within double square brackets "\[\[ \]\]." This action initiates a watcher for the property, resulting in the automatic update of the associated attribute when the property undergoes modifications. This feature can be seamlessly applied to a wide range of attributes, including class, href, src, and text content.
 
-```javascript 
+```javascript
 // New watcher
 Div({class: '[[propName]]'})
 ```
 
-```javascript 
+```javascript
 // Multi-attribute watching
 A({href: '/account/user/[[userId]]'}, '[[userName]] and [[age]]')
 ```
 
-```javascript 
+```javascript
 // Custom data watching
 Div({class: ['[[propName]]', data]})
 ```
 
-```javascript 
+```javascript
 // Multi-data watcher
 Div({class: ['[[propName]] [[otherPropName]]', [data, otherData]]})
 ```
 
-```javascript 
+```javascript
 // With callback
 const callBack = ([propName, otherProp]) =>
 {
@@ -103,7 +103,7 @@ A pivotal modification is the refactoring of the date object, which has evolved 
 
 One of the standout transformations is the transition of the atom object. It no longer accommodates inheritance. Instead, the Atom class has been subjected to a paradigm shift, relying on a callback function. This callback function returns both props and children. Developers now have the flexibility to include optional arguments, reducing the verbosity of code. The order of presentation comprises props followed by children. However, it is acceptable to omit props if only children are present. When dealing with children, they should be enclosed within an array, unless a sole text content string is involved, in which case, the string value can be directly passed. It is imperative that atoms be structured using composition instead of inheritance.
 
-```javascript 
+```javascript
 // Atom Example
 const Div = Atom((props, children) =>
 {
@@ -131,7 +131,7 @@ layout = Div({class: 'text'}, [
 
 ## Version 2.6.0 atoms
 
-```javascript 
+```javascript
 // Atom Composition Example
 Section({
     nest: [
@@ -153,7 +153,7 @@ Section({
 
 ## Next version atoms
 
-```javascript 
+```javascript
 // Next Version Atom Composition Example
 Section([
     Article({ class: 'post' }, [
@@ -172,7 +172,7 @@ Components have been harmonized with the atoms in terms of their argument patter
 
 A notable introduction to the framework is the new Import module, which facilitates dynamic module loading. This feature empowers developers to load modules on demand. To leverage this functionality, the imported module must be the default export of the respective module.
 
-```javascript 
+```javascript
 // Code split your app using import
 Import({
     src: '/module/path.js'
