@@ -411,13 +411,13 @@ addContext(context)
  */
 afterSetup()
 {
-    this.context.exampleName.data.set('title', 'Page');
+    this.context.exampleName.data.title = 'Page';
 }
 
 ```
 
 ### Context Usage
-Child components can access the context object by calling `this.context` in any method. Atoms can use the "context" directive to access the context. Bindable data can be watched by using the [[contextPropName]] on any attribute on an element. Atoms can also access the context directly by using the `context` property on the parent parameter in their event handlers.
+Child components can access the context object by calling `this.context` in any method. Atoms can use the "context" directive to access the context. Bindable data can be watched by using the \[\[contextPropName\]\] on any attribute on an element. Atoms can also access the context directly by using the `context` property on the parent parameter in their event handlers.
 
 ```javascript
 import { Atom, Component } from "@base-framework/base";
@@ -493,6 +493,11 @@ class Item extends Component
             NameLabel(),
             NameInput()
         ]);
+    }
+
+    afterSetup()
+    {
+        this.context.data.user.firstName = 'Jane'; // updates the context user first name
     }
 }
 
