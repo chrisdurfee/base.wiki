@@ -511,7 +511,7 @@ class Item extends Component
  * @param {Object} props - The properties passed to the atom.
  * @returns {Object} - The atom object with the input element.
  */
-const NameInput = Atom((props) => (
+const UserStatus = Atom((props) => (
     Div({
         /**
          * Context directive to access the context data.
