@@ -373,14 +373,191 @@ setupStates()
 
 ## Context Management
 
-### Context Usage
-A "context" object is shared across all nested components and atoms, avoiding prop-drilling.
+### Adding Context
+Sharing data between components and atoms can be achieved through a "context" object that is shared across all nested components and atoms, avoiding prop-drilling. The context is set in the parent component using the `setContext` method, which returns an object containing the data to be shared.
 
 ```javascript
+/**
+ * Sets the context data for the component.
+ *
+ * @param {Object} context - The parent context object.
+ * @returns {Object} - The context data to be shared.
+ */
 setContext(context)
 {
     return { data: new Data() };
 }
+```
+
+### Adding Context
+A child component can add additional keys to the current context without overriding the context by setting an "addContext" method. The new branch is set by the key name and will automatically be removed from the context when the child component is removed.
+
+```javascript
+/**
+ * Adds a branch to the current context.
+ *
+ * @param {object|null} context The current context if set
+ * @return {array}
+*/
+addContext(context)
+{
+    return ['exampleName', {
+        data: Data()
+    }];
+}
+
+/**
+ * Example to use the added context in the child component.
+ */
+afterSetup()
+{
+    this.context.exampleName.data.set('title', 'Page');
+}
+
+```
+
+### Context Usage
+Child components can access the context object by calling `this.context` in any method. Atoms can use the "context" directive to access the context. Bindable data can be watched by using the [[contextPropName]] on any attribute on an element. Atoms can also access the context directly by using the `context` property on the parent parameter in their event handlers.
+
+```javascript
+import { Atom, Component } from "@base-framework/base";
+import { Div, Label, Input } from "@base-framework/atoms";
+
+/**
+ * Parent component example with context.
+ *
+ * This component will set the context data that can be accessed by the child components and atoms.
+ *
+ * @class
+ */
+class Item extends Component
+{
+    /**
+     * This method sets the context data that can be accessed by the child components and atoms.
+     * The context data is shared across all nested components and atoms.
+     *
+     * @param {object} context - The parent context object.
+     * @returns {object} - The context data to be shared.
+     */
+    setContext(context)
+    {
+        return {
+            data: new Data({
+                user: {
+                    firstName: 'John',
+                    lastName: 'Smith',
+                    age: 30,
+                    phones: [
+                        { number: '555-456-7890', type: 'home' },
+                        { number: '555-654-3210', type: 'work' }
+                    ],
+                    status: 'active'
+                }
+            })
+        };
+    }
+
+    /**
+     * Renders the component with the child component that access the context data.
+     *
+     *  @returns {object} - The layout to render.
+     */
+    render()
+    {
+        /**
+         * The component can access the context user directly or through atoms.
+         */
+        return Div({
+            class: 'item [[user.status]]', // sets the status class based on the context user data that will update automatically if changed
+        }, [
+            new Item(), // child component that will access the context
+        ]);
+    }
+}
+
+/**
+ * Child component example that accesses the context data.
+ *
+ * @class
+ */
+class Item extends Component
+{
+    /**
+     * Renders the component with the child atoms that access the context data.
+     *
+     * @returns {object} - The layout to render.
+     */
+    render()
+    {
+        return Div([
+            NameLabel(),
+            NameInput()
+        ]);
+    }
+}
+
+/**
+ * Atoms can access the context data using the "context" directive or by watching or binding to [[contextPropName]].
+ */
+
+/**
+ * Context directive example.
+ *
+ * @param {Object} props - The properties passed to the atom.
+ * @returns {Object} - The atom object with the input element.
+ */
+const NameInput = Atom((props) => (
+    Div({
+        /**
+         * Context directive to access the context data.
+         *
+         * @param {Object} context - The context object found on the parent component.
+         * @returns {Object} - The attributes to be applied to the element.
+         */
+        context(context)
+        {
+            return {
+                class: `${context.data.user.status}`, // accesses the context user status
+            };
+        }
+    })
+));
+
+/**
+ * Label example that uses the context to watch the user first and last name.
+ *
+ * @param {Object} props - The properties passed to the atom.
+ * @returns {Object} - The atom object with the label element.
+ */
+const NameLabel = Atom((props) => (
+    Label('[[user.firstName]] [[user.lastName]]') // watches the context user first and last name and changes automatically if updated
+));
+
+/**
+ * Input example that uses the context to bind the user first name.
+ *
+ * @param {Object} props - The properties passed to the atom.
+ * @returns {Object} - The atom object with the input element.
+ */
+const NameInput = Atom((props) => (
+    Input({
+        bind: 'user.firstName', // binds to the context user first name bi-directionally
+
+        /**
+         * Handles the change event for the input element.
+         *
+         * @param {Event} e - The change event.
+         * @param {Object} context - The context object found on the parent component.
+         * @returns {void}
+         */
+        change: (e, { context }) =>
+        {
+            // Access the context data
+            const user = context.context.data.user;
+            console.log(user);
+        }
+    })
+));
 ```
 
 ## Rendering Components
