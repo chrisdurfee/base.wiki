@@ -6,7 +6,7 @@ Our framework incorporates a client-side router that interfaces with the History
 The router configuration must precede application instantiation to ensure proper handling of routes, links, and navigation switches. Configuration necessitates a base URL and a document title.
 
 ```javascript
-@import { router } from '@base-framework/base';
+import { router } from '@base-framework/base';
 
 const baseUrl = '/todo/';
 const title = 'Example App';
@@ -14,6 +14,92 @@ router.setup(baseUrl, title);
 ```
 
 Post-setup, the router manages all navigational actions in accordance with application parameters.
+
+## Router Data
+The router provides a reactive `data` object that contains the current path:
+
+```javascript
+// Access current path
+const currentPath = router.data.path;
+
+// Watch for path changes
+router.data.on('path', (newPath) => {
+    console.log('Route changed to:', newPath);
+});
+
+// Use in components with watchers
+Div({ class: 'current-route-[[path]]' }); // binds to router.data.path
+```
+
+## Navigation Methods
+
+### navigate()
+Programmatically navigate to a new route:
+
+```javascript
+// Basic navigation
+router.navigate('/clients');
+
+// Navigation with data
+router.navigate('/client/123', { id: 123 });
+
+// Navigation with replace (replaces current history entry)
+router.navigate('/clients', null, true);
+```
+
+### getPath()
+Get the current route path:
+
+```javascript
+const currentPath = router.getPath();
+// Returns: '/clients/123'
+```
+
+### getEndPoint()
+Get the current endpoint:
+
+```javascript
+const endpoint = router.getEndPoint();
+```
+
+## Route Management
+
+### add()
+Add a new route dynamically:
+
+```javascript
+// Object syntax
+router.add({
+    uri: '/clients',
+    component: ClientList,
+    title: 'Clients',
+    id: 'clients-route'
+});
+
+// Arguments syntax
+router.add('/clients', ClientList, callBack, 'Clients', 'clients-route', container);
+```
+
+### remove()
+Remove a route by URI:
+
+```javascript
+router.remove('/clients');
+```
+
+### getRoute()
+Get a route object by URI:
+
+```javascript
+const route = router.getRoute('/clients');
+```
+
+### getRouteById()
+Get a route object by ID:
+
+```javascript
+const route = router.getRouteById('clients-route');
+```
 
 ## Links
 Anchor (`<a>`) tag navigation is managed by the router to align with SPA routing mechanisms.
