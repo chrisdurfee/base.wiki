@@ -304,6 +304,31 @@ export const ResultButton = ({ id, resolved }) =>
 	])
 };
 
+/**
+ * Hybrid atoms can have custom methods added to the component. The methods will be added to the component instance.
+ */
+export const ResultButton = ({ id, resolved }) =>
+{
+	const data = new Data({
+		resolved
+	});
+
+	return Div({
+            data,
+
+            // Custom methods can be added to the component instance
+            methods: {
+                toggleResolved: () => data.set('resolved', data.get('resolved') === 1 ? 0 : 1)
+            }
+        }, [
+		On('resolved', (resolved) => resolved === 1
+		? UnresolveButton({ id })
+		: ResolveButton({ id })),
+
+		If('resolved', 1, () => UnresolveButton({ id }))
+	])
+};
+
 ```
 
 ## Component Lifecycle
