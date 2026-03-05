@@ -318,7 +318,7 @@ export const ResultButton = ({ id, resolved }) =>
 
             // Custom methods can be added to the component instance
             methods: {
-                toggleResolved: () => data.set('resolved', data.get('resolved') === 1 ? 0 : 1)
+                toggleResolved: () => data.resolved = data.resolved === 1 ? 0 : 1
             }
         }, [
 		On('resolved', (resolved) => resolved === 1
