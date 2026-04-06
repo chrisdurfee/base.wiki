@@ -101,6 +101,75 @@ Get a route object by ID:
 const route = router.getRouteById('clients-route');
 ```
 
+## Route Activation Conditions
+
+Routes can now include activation conditions directly in the URI definition.
+
+### Hash Token Condition
+Use `#{token}` to require an exact hash match.
+
+```javascript
+router.add({
+    uri: '/docs#{api}',
+    component: DocsPage
+});
+```
+
+This route activates only when the URL hash is exactly `#api`.
+
+### Query Param Condition
+Use `?key=value` to require query parameters.
+
+```javascript
+router.add({
+    uri: '/users?mode=edit',
+    component: UsersPage
+});
+```
+
+This route activates only when the query string contains `mode=edit`.
+
+Multiple query conditions can be required with `&`:
+
+```javascript
+router.add({
+    uri: '/users?mode=edit&tab=permissions',
+    component: UsersPage
+});
+```
+
+### Condition-Only Routes
+Routes can be defined by conditions without a pathname.
+
+```javascript
+router.add({
+    uri: '#{modal}',
+    component: ModalRoute
+});
+
+router.add({
+    uri: '?drawer=true',
+    component: DrawerRoute
+});
+```
+
+Condition-only routes activate by condition alone, regardless of the current pathname.
+
+### Matching Behavior
+Route matching now works in this order:
+
+1. Match pathname using the compiled route path regex.
+2. Enforce required hash and query conditions.
+3. Deactivate the route automatically if conditions no longer match.
+
+This means routes that depend on hash/query state do not remain active after those conditions are removed.
+
+### Notes on the Update
+
+- Router preserves the raw route URI when creating routes so condition-only routes are detected correctly.
+- Route setup parses conditions once (precomputed), compiles the normal path regex from the path portion, and stores required hash/query checks.
+- Matching still uses normal path regex first, then condition enforcement.
+
 ## Links
 Anchor (`<a>`) tag navigation is managed by the router to align with SPA routing mechanisms.
 

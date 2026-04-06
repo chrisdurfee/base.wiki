@@ -140,6 +140,35 @@ URIs support wildcards, mandatory parameters, and optional parameters.
 }
 ```
 
+#### Route Activation Conditions
+URIs can also include activation conditions for hash and query values.
+
+```javascript
+// Hash condition
+{
+    uri: '/docs#{api}' // Active only when hash is exactly #api
+    // or
+    uri: '#{modal}' // Condition-only route (pathname is ignored)
+}
+
+// Query condition
+{
+    uri: '/users?mode=edit' // Active only when query contains mode=edit
+    // or
+    uri: '/users?mode=edit&tab=permissions' // Multiple required query conditions
+    // or
+    uri: '?drawer=true' // Condition-only route (pathname is ignored)
+}
+```
+
+Matching behavior for route directive URIs:
+
+1. Path segment is matched first using normal route pattern matching.
+2. Required hash/query conditions are enforced after path matching.
+3. Route deactivates automatically when required conditions are no longer present.
+
+Condition-only URIs (for example `#{modal}` or `?drawer=true`) activate by condition alone regardless of pathname.
+
 #### Route Persistence
 The `persist` property determines if the layout should be retained across reroutes.
 
@@ -156,6 +185,8 @@ Components routed via a `route` or `switch` gain a `route` property, binding rou
 
 ### Switch Routes
 The `switch` directive operates similarly to `route` but only renders the first matching route.
+
+Switch route entries support the same URI pattern and activation-condition syntax as `route`, including `#{token}`, `?key=value`, and condition-only URIs.
 
 ```javascript
 {
