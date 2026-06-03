@@ -165,7 +165,171 @@ const JotComponent = Jot(
 ```
 
 ### Lifecycle and Event Methods
-Jot API supports lifecycle and event methods with shorthand aliases.
+Jot and Pod APIs support lifecycle and event methods with shorthand aliases for cleaner, more concise code.
+
+### Shorthand Method Aliases
+The following shorthand methods are available for use with Jot and Pod:
+
+| Shorthand | Full Method Name | Purpose |
+|-----------|-----------------|---------|
+| `created` | `onCreated` | Called when component is instantiated |
+| `setStates` or `state` | `setupStates` | Define component states |
+| `events` | `setupEvents` | Setup event listeners |
+| `before` | `beforeSetup` | Called before component setup |
+| `render` | `render` | Define component layout |
+| `after` | `afterSetup` | Called after component is rendered |
+| `destroy` | `beforeDestroy` | Called before component is destroyed |
+
+### Using Shorthand Methods with Jot
+
+```javascript
+const Counter = Jot({
+    // Shorthand: state instead of setupStates
+    state: {
+        count: 0
+    },
+
+    // Shorthand: created instead of onCreated
+    created() {
+        console.log('Counter created');
+    },
+
+    // Shorthand: before instead of beforeSetup
+    before() {
+        console.log('About to setup');
+    },
+
+    // Standard render method
+    render() {
+        return Div([
+            Button({
+                text: `Count: [[count]]`,
+                click: () => this.state.increment('count')
+            })
+        ]);
+    },
+
+    // Shorthand: after instead of afterSetup
+    after() {
+        console.log('Setup complete');
+    },
+
+    // Shorthand: destroy instead of beforeDestroy
+    destroy() {
+        console.log('Cleaning up');
+    }
+});
+```
+
+### Using Shorthand Methods with Pod
+
+Pod allows you to pass methods via a proxy object:
+
+```javascript
+const Counter = Pod((setup) => {
+    // Define methods on the proxy
+    setup.created = () => {
+        console.log('Counter created');
+    };
+
+    setup.state = {
+        count: 0
+    };
+
+    setup.before = () => {
+        console.log('About to setup');
+    };
+
+    setup.after = () => {
+        console.log('Setup complete');
+    };
+
+    // Return the render function
+    return () => Div([
+        Button({
+            text: `Count: [[count]]`,
+            click: () => setup.state.increment('count')
+        })
+    ]);
+});
+```
+
+## Hybrid Atoms
+In base 3.5 and later, atoms can be created as hybrid atoms that combine the simplicity of atoms with the power of components. These atoms get wrapped in a component automatically and can have their own state or data.
+
+The children of the hybrid atom inherit the scope of the hybrid atom component. The parent proprety of the hybrid atom will point to the hybrid atom component instance.
+
+```javascript
+import { Atom, OnState, IfState, On, If, Div } from "@base-framework/atoms";
+import { State, Data } from "@base-framework/base";
+import { UnresolveButton, ResolveButton } from "@components/atoms";
+
+/**
+ * this will convert the layout to it's own component
+ * and assign the scope to the state.
+ *
+ * the state will only be local state for this component.
+ */
+export const ResultButtons = ({ id, resolved }) =>
+{
+	const state = State({
+		resolved
+	});
+
+	return Div({ state }, [
+		OnState('resolved', (resolved) => resolved === 1
+		? UnresolveButton({ id })
+		: ResolveButton({ id })),
+
+		IfState('resolved', 1, () => UnresolveButton({ id }))
+	])
+};
+
+/**
+ * this will convert the layout to it's own component
+ * and assign the scope to the data.
+ */
+export const ResultButton = ({ id, resolved }) =>
+{
+	const data = new Data({
+		resolved
+	});
+
+	return Div({ data }, [
+		On('resolved', (resolved) => resolved === 1
+		? UnresolveButton({ id })
+		: ResolveButton({ id })),
+
+		If('resolved', 1, () => UnresolveButton({ id }))
+	])
+};
+
+/**
+ * Hybrid atoms can have custom methods added to the component. The methods will be added to the component instance.
+ */
+export const ResultButton = ({ id, resolved }) =>
+{
+	const data = new Data({
+		resolved
+	});
+
+	return Div({
+            data,
+
+            // Custom methods can be added to the component instance
+            methods: {
+                toggleResolved: () => data.resolved = data.resolved === 1 ? 0 : 1
+            }
+        }, [
+		On('resolved', (resolved) => resolved === 1
+		? UnresolveButton({ id })
+		: ResolveButton({ id })),
+
+		If('resolved', 1, () => UnresolveButton({ id }))
+	])
+};
+
+```
 
 ## Component Lifecycle
 
@@ -175,10 +339,136 @@ Components undergo creation, setup, rendering, and destruction, with methods cor
 ```javascript
 class Page extends Component
 {
-    onCreated() { /* constructor actions */ }
-    beforeSetup() { /* pre-render actions */ }
-    afterSetup() { /* post-setup actions */ }
-    beforeDestroy() { /* pre-destruction cleanup */ }
+    onCreated() { /* Called when component instance is created */ }
+    beforeSetup() { /* Called before component renders and sets up */ }
+    afterSetup() { /* Called after component is rendered and setup complete */ }
+    beforeDestroy() { /* Called before component is destroyed */ }
+}
+```
+
+### Complete Lifecycle Order
+1. **constructor** - Component instance created
+2. **onCreated()** - Custom initialization logic
+3. **setData()** - Data source initialization (if defined)
+4. **setupContext()** - Context setup
+5. **setupStates()** - State initialization
+6. **beforeSetup()** - Pre-render setup
+7. **render()** - Layout creation
+8. **afterLayout()** - Post-render processing
+9. **setupEvents()** - Event binding
+10. **afterSetup()** - Final setup complete
+11. **beforeDestroy()** - Cleanup before removal
+
+## Component Helper Methods
+
+### Array Mapping with map()
+The `map()` method simplifies array iteration for creating multiple elements:
+
+```javascript
+class Page extends Component
+{
+    setData()
+    {
+        return new Data({
+            items: ['Apple', 'Banana', 'Cherry']
+        });
+    }
+
+    render()
+    {
+        return Div([
+            // Maps array items to list items
+            ...this.map(this.data.items, (item, index) =>
+                Div({ class: 'item' }, item)
+            )
+        ]);
+    }
+}
+```
+
+### Unique IDs with getId()
+The `getId()` method generates unique IDs for elements within a component:
+
+```javascript
+class Page extends Component
+{
+    render()
+    {
+        return Div([
+            // Generates ID like: cp-0-button
+            Button({ id: this.getId('button') }),
+
+            // Generates component root ID like: cp-0
+            Div({ id: this.getId() })
+        ]);
+    }
+}
+```
+
+### Property Declaration with declareProps()
+Use `declareProps()` to set default values for component properties before props are applied:
+
+```javascript
+class Page extends Component
+{
+    declareProps()
+    {
+        // Set default values
+        this.title = 'Default Title';
+        this.theme = 'light';
+        this.showHeader = true;
+    }
+
+    render()
+    {
+        return Div([
+            this.if(this.showHeader,
+                Header({ text: this.title, class: this.theme })
+            )
+        ]);
+    }
+}
+
+// Usage: passed props override defaults
+const page = new Page({ title: 'Custom Title', theme: 'dark' });
+```
+
+### Context Management
+Components can set and access context for nested children:
+
+```javascript
+class ParentComponent extends Component
+{
+    setContext(parentContext)
+    {
+        // Replace parent context entirely
+        return {
+            theme: 'dark',
+            locale: 'en-US'
+        };
+    }
+
+    addContext(parentContext)
+    {
+        // Add branch to parent context
+        return ['myBranch', { customValue: 'data' }];
+    }
+
+    getContext()
+    {
+        // Access current context
+        return this.context;
+    }
+}
+
+class ChildComponent extends Component
+{
+    render()
+    {
+        // Access parent context
+        const theme = this.context.theme;
+        return Div({ class: theme });
+    }
 }
 ```
 
@@ -307,67 +597,178 @@ class Page extends Component
 ## Component State
 
 ### State Management
-Components can have states, with a method to declare these states.
+Components can have states accessed via `this.state`. States are managed by the StateTracker and provide reactive updates throughout the application.
+
+### Defining States with setupStates()
+
+```javascript
+class Counter extends Component
+{
+    setupStates()
+    {
+        return {
+            // Simple state with initial value
+            count: 0,
+            name: 'John Doe',
+            isActive: true
+        };
+    }
+
+    render()
+    {
+        return Div([
+            // Access state values
+            Span(`Count: ${this.state.count}`),
+            Button({
+                text: 'Increment',
+                click: () => this.state.increment('count')
+            })
+        ]);
+    }
+}
+```
+
+### State with Callbacks
+Execute custom logic when state changes:
 
 ```javascript
 setupStates()
 {
     return {
-        count: 0,
-        name: 'John Doe',
-    }; // Adds a bindable state property
-}
-
-/**
- * If you want to perform an action when the state chnages, a callBack can be added.
- */
-setupStates()
-{
-    return {
         count: {
             state: 0,
-            callBack: (value) =>
+            callBack: (newValue, oldValue) =>
             {
-                console.log('Count changed to: ', value);
+                console.log(`Count changed from ${oldValue} to ${newValue}`);
+
+                // Perform side effects
+                if (newValue > 10) {
+                    this.state.set('warning', true);
+                }
             }
         }
     };
 }
 ```
 
-Components can listen to other components' state by using the remotes property.
+### State Methods
+The state object provides several helper methods:
 
 ```javascript
-setupStates()
+// Set a value
+this.state.set('count', 10);
+
+// Get a value
+const count = this.state.get('count');
+
+// Increment numeric value
+this.state.increment('count'); // adds 1
+this.state.increment('count', 5); // adds 5
+
+// Decrement numeric value
+this.state.decrement('count'); // subtracts 1
+this.state.decrement('count', 3); // subtracts 3
+
+// Toggle boolean value
+this.state.toggle('isActive');
+
+// Batch update multiple states
+this.state.set({
+    count: 0,
+    name: 'Jane',
+    isActive: false
+});
+
+// Delete a state
+this.state.delete('count');
+```
+
+### Remote States (Cross-Component State Sync)
+Components can listen to and sync with other component states using the `remotes` property. This creates bi-directional synchronization between component states.
+
+```javascript
+class ChildComponent extends Component
 {
-    return {
-        count: {
-            state: 0,
+    setupStates()
+    {
+        return {
+            count: {
+                state: 0,
+                remotes: [
+                    {
+                        // Sync with parent's 'count' state, null means accept any initial value
+                        count: null,
 
-            /**
-             * This will listen to the parent component state count and set the value to the child
-             * state.
-             *
-             * This is bi-directional, meaning if the parent or child state changes, both statse will
-             * be synced.
-             */
-            remotes: [
-                {
-                    count: null, // this will accept the parents count state as the default
-                    active: true, // this will bind to the parents active state and set to true
-                    id: this.parnent.getId() // this will bind to the parent component state count
-                },
+                        // Sync with parent's 'active' state, set default to true
+                        active: true,
 
-                /**
-                 * more remote states can be added.
-                 */
-                {
-                    authed: false,
-                    id: this.parent.parent.getId()
-                }
-            ]
-        }
-    };
+                        // Specify which component's state to sync with
+                        id: this.parent.id
+                    }
+                ]
+            }
+        };
+    }
+}
+```
+
+### Remote State Configuration
+- **Property name** (e.g., `count`): The state property name to sync with
+- **Value**: Default value if the remote state doesn't exist (use `null` to accept remote value)
+- **id**: Target component's state ID (use `this.parent.id` for parent component)
+
+When synced, changes in either component's state will update the other automatically.
+
+### Adding States Dynamically
+States can be added after component initialization using `addState()`:
+
+```javascript
+class Page extends Component
+{
+    afterSetup()
+    {
+        // Add new states after component setup
+        this.addState({
+            newCount: 5,
+            newFlag: {
+                state: true,
+                callBack: (value) => console.log('Flag changed:', value)
+            }
+        });
+    }
+}
+```
+
+### Custom State Target ID
+Override the default state target ID to share states across specific components:
+
+```javascript
+class Page extends Component
+{
+    constructor(...args)
+    {
+        super(...args);
+
+        // Custom state target ID for state sharing
+        this.stateTargetId = 'shared-state-pool';
+    }
+
+    setupStates()
+    {
+        return {
+            sharedCount: 0
+        };
+    }
+}
+
+// Other components with the same stateTargetId will share these states
+class AnotherPage extends Component
+{
+    constructor(...args)
+    {
+        super(...args);
+        this.stateTargetId = 'shared-state-pool'; // same ID = shared states
+    }
 }
 ```
 

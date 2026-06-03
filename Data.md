@@ -45,6 +45,34 @@ data.set({
 data.delete('name');
 ```
 
+## Event Subscriptions
+Subscribe to data changes programmatically using `on()` and `off()` methods:
+
+```javascript
+// Subscribe to changes
+const token = data.on('name', (newValue, committer) => {
+    console.log('Name changed to:', newValue);
+});
+
+// Unsubscribe from changes
+data.off('name', token);
+
+// Multiple subscriptions
+const countToken = data.on('count', (value) => {
+    console.log('Count is now:', value);
+});
+
+const ageToken = data.on('age', (value) => {
+    console.log('Age changed to:', value);
+});
+
+// Clean up subscriptions
+data.off('count', countToken);
+data.off('age', ageToken);
+```
+
+The `on()` method returns a subscription token that must be used with `off()` to unsubscribe.
+
 ## Basic Helper Methods
 The `BasicData` class, from which all data sources inherit, provides utility methods for routine tasks.
 
@@ -52,21 +80,47 @@ The `BasicData` class, from which all data sources inherit, provides utility met
 Incrementation is performed on the specified attribute.
 
 ```javascript
-data.increment('count');
+data.increment('count'); // adds 1
+// or specify amount
+data.increment('count', 5); // adds 5
 ```
 
 ### Decrement
 Decremental adjustments follow a similar pattern.
 
 ```javascript
-data.decrement('count');
+data.decrement('count'); // subtracts 1
+// or specify amount
+data.decrement('count', 3); // subtracts 3
 ```
 
 ### Toggle
 Boolean values are toggled using:
 
 ```javascript
-data.toggle('selected');
+data.toggle('selected'); // switches between true/false
+```
+
+### Concat
+Concatenate values to string or array properties:
+
+```javascript
+// String concatenation
+data.set('message', 'Hello');
+data.concat('message', ' World'); // Results in 'Hello World'
+
+// Array concatenation (see Deep Data section for array-specific concat)
+```
+
+### If Null
+Set a value only if the current value is null:
+
+```javascript
+data.set('name', null);
+data.ifNull('name', 'Default Name'); // Sets 'Default Name'
+
+data.set('name', 'John');
+data.ifNull('name', 'Default Name'); // No change, remains 'John'
 ```
 
 ## Local Storage
@@ -117,26 +171,65 @@ const data = new Data({
 Nested data manipulation is streamlined with a suite of helper methods.
 
 #### Splice
-Array manipulation is performed relative to the specified index.
+Array manipulation is performed relative to the specified index. This removes an item at the given index.
 
 ```javascript
-data.splice('team', 0);
+data.splice('team', 0); // Removes first item
+data.splice('team', 2); // Removes item at index 2
 ```
 
 #### Push
-Appending to arrays is straightforward.
+Appending to arrays is straightforward. Adds an item to the end of the array.
 
 ```javascript
 data.push('team', { name: 'name', age: 21});
 ```
 
-#### Unshift, Shift, Pop
-Array element manipulation is similarly intuitive.
+#### Concat
+Concatenate arrays with multiple values at once:
+
+```javascript
+data.concat('team', [
+    { name: 'Alice', age: 25},
+    { name: 'Bob', age: 28}
+]);
+```
+
+#### Unshift
+Prepends an element to the beginning of an array:
 
 ```javascript
 data.unshift('team', { name: 'name', age: 21});
-data.shift('team');
-data.pop('team');
+```
+
+#### Shift
+Removes and returns the first element from an array:
+
+```javascript
+const firstItem = data.shift('team'); // Returns and removes first item
+```
+
+#### Pop
+Removes and returns the last element from an array:
+
+```javascript
+const lastItem = data.pop('team'); // Returns and removes last item
+```
+
+#### Get Index
+Find the index of an item in an array:
+
+```javascript
+// For primitive arrays
+data.set('numbers', [1, 2, 3, 4]);
+const index = data.getIndex('numbers', 3); // Returns 2
+
+// For object arrays - search by key-value pair
+data.set('team', [
+    { name: 'Alice', age: 25},
+    { name: 'Bob', age: 28}
+]);
+const bobIndex = data.getIndex('team', 'name', 'Bob'); // Returns 1
 ```
 
 #### Refresh

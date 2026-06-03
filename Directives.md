@@ -140,6 +140,35 @@ URIs support wildcards, mandatory parameters, and optional parameters.
 }
 ```
 
+#### Route Activation Conditions
+URIs can also include activation conditions for hash and query values.
+
+```javascript
+// Hash condition
+{
+    uri: '/docs#{api}' // Active only when hash is exactly #api
+    // or
+    uri: '#{modal}' // Condition-only route (pathname is ignored)
+}
+
+// Query condition
+{
+    uri: '/users?mode=edit' // Active only when query contains mode=edit
+    // or
+    uri: '/users?mode=edit&tab=permissions' // Multiple required query conditions
+    // or
+    uri: '?drawer=true' // Condition-only route (pathname is ignored)
+}
+```
+
+Matching behavior for route directive URIs:
+
+1. Path segment is matched first using normal route pattern matching.
+2. Required hash/query conditions are enforced after path matching.
+3. Route deactivates automatically when required conditions are no longer present.
+
+Condition-only URIs (for example `#{modal}` or `?drawer=true`) activate by condition alone regardless of pathname.
+
 #### Route Persistence
 The `persist` property determines if the layout should be retained across reroutes.
 
@@ -156,6 +185,8 @@ Components routed via a `route` or `switch` gain a `route` property, binding rou
 
 ### Switch Routes
 The `switch` directive operates similarly to `route` but only renders the first matching route.
+
+Switch route entries support the same URI pattern and activation-condition syntax as `route`, including `#{token}`, `?key=value`, and condition-only URIs.
 
 ```javascript
 {
@@ -485,11 +516,188 @@ Enhance element accessibility by adding ARIA attributes.
 ```
 
 ## Get ID
-The `getId` directive set an ID using the parent component's getId method to uniquely identify it even with multiple instances of the same component.
+The `getId` directive sets an ID using the parent component's getId method to uniquely identify elements even with multiple instances of the same component.
 
 ```javascript
 {
-    getId: 'propertyName'
+    getId: 'buttonId' // will generate ID like: cp-0-buttonId
+}
+```
+
+## Hook Directives
+These directives provide access to parent component properties and methods.
+
+### useParent
+Access the parent component and build dynamic content:
+
+```javascript
+{
+    useParent: (parent, ele) => {
+        // Return layout that will be built as children
+        return Div({ text: parent.title });
+    }
+}
+```
+
+### useData
+Access the parent component's data:
+
+```javascript
+{
+    useData: (data, ele) => {
+        // Build content using parent's data
+        return Span({ text: data.userName });
+    }
+}
+```
+
+### useState
+Access the parent component's state:
+
+```javascript
+{
+    useState: (state, ele) => {
+        // Build content using parent's state
+        return Div({ class: state.theme });
+    }
+}
+```
+
+### useContext
+Access the parent component's context:
+
+```javascript
+{
+    useContext: (context, ele) => {
+        // Build content using context
+        return Div({ text: context.appName });
+    }
+}
+```
+
+## Component Integration Directives
+
+### addState
+Add states to a parent component:
+
+```javascript
+{
+    addState: {
+        myState: 'initialValue',
+        counter: 0
+    }
+}
+```
+
+### addEvent
+Add event listeners to the parent component's event system:
+
+```javascript
+{
+    addEvent: ['resize', window, (e) => {
+        console.log('Window resized');
+    }, false]
+}
+```
+
+### addContext
+Add a branch to the parent's context:
+
+```javascript
+{
+    addContext: ['branchName', {
+        customData: 'value'
+    }]
+}
+```
+
+## Animation Directives
+
+### animateIn
+Apply CSS animation when element is created:
+
+```javascript
+{
+    animateIn: 'fade-in' // CSS animation class name
+}
+```
+
+### animateOut
+Apply CSS animation before element is destroyed:
+
+```javascript
+{
+    animateOut: 'fade-out' // Animation plays before removal
+}
+```
+
+Example CSS for animations:
+
+```css
+@keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+.fade-in {
+    animation: fade-in 0.3s ease-in;
+}
+
+.fade-out {
+    animation: fade-out 0.3s ease-out;
+}
+```
+
+## Data State Directives
+
+### dataSet
+Conditionally add a class based on data property value:
+
+```javascript
+{
+    // Adds 'active' class when data.selected === true
+    dataSet: ['selected', 'active']
+}
+```
+
+### dataStateSet
+Conditionally add a class based on state property value:
+
+```javascript
+{
+    // Format: [stateKey, dataProperty, matchValue, classToAdd]
+    dataStateSet: ['selected', ['state', 'value', 'active']]
+}
+```
+
+## Accessibility Directives
+
+### role
+Add ARIA role to element:
+
+```javascript
+{
+    role: 'button' // Adds role="button"
+}
+```
+
+### aria
+Add ARIA attributes to element:
+
+```javascript
+{
+    aria: {
+        'valuemin': 0,
+        'valuemax': 100,
+        'valuenow': 50,
+        'label': 'Progress bar'
+    }
+    // Adds aria-valuemin="0", aria-valuemax="100", etc.
 }
 ```
 

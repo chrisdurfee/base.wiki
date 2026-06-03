@@ -34,12 +34,38 @@ const Button = Atom((props, children) => ({
 ```
 
 #### Atom Nesting
-Atoms should use composition to nest other atoms. This is achieved by passing the children array to the atoms args.
+Atoms should use composition to nest other atoms. This is achieved by passing the children array to the atom's arguments and using the spread operator to merge props.
 
 ```typescript
 const SecondaryButton = Atom((props, children) => (Button({
     ...props,
     class: 'secondary-btn',
+    children
+}));
+```
+
+### Prop Merging with Spread Operator
+When composing atoms, use the spread operator to merge incoming props with default props. Props specified after the spread will override incoming props:
+
+```typescript
+// Override pattern - default class can be overridden
+const PrimaryButton = Atom((props, children) => (Button({
+    class: 'primary-btn',  // default
+    ...props,              // incoming props override defaults
+    children
+}));
+
+// Fixed pattern - class is always applied
+const SecondaryButton = Atom((props, children) => (Button({
+    ...props,              // incoming props first
+    class: 'secondary-btn', // this class always wins
+    children
+}));
+
+// Combination pattern - merge classes
+const DangerButton = Atom((props, children) => (Button({
+    ...props,
+    class: `danger-btn ${props.class || ''}`,
     children
 }));
 ```
@@ -73,28 +99,62 @@ class Page extends Component
 ```
 
 ## Utilization of Atoms
-To leverage an atom, invoke its function and pass the requisite values via a props and children. The Atoms created with the Atom callback functions support passing optional props or children to the atom. The props object should always be first but if the atom does not require props, the children array or string can be passed as the first argument.
+To leverage an atom, invoke its function and pass the requisite values via props and children. Atoms created with the Atom callback function support flexible argument passing with intelligent parsing.
 
+### Argument Parsing Rules
+The Atom function intelligently parses arguments based on what's passed:
+
+1. **String or Number as first argument**: Treated as text content
+2. **Array as first argument**:
+   - If it's a watcher array (contains `[[...]]`), treated as `watch` directive
+   - Otherwise, treated as children array
+3. **Object as first argument**: Treated as props, second argument as children
+4. **No arguments**: Empty props and children
+
+### All Supported Patterns
 ```javascript
-// props only
+// No arguments - empty atom
+Div();
+
+// String/number only - becomes text content
+Div('Hello World');
+Div(42);
+
+// Props only - no children
 Div({class: 'text'});
 
-// text child only
-Div('test');
-
-// array child only
+// Array children only - no props
 Div([
-    Div('test')
+    Span('child 1'),
+    Span('child 2')
 ]);
 
-// props and text child
+// Watcher array only - becomes watch directive
+Div(['Count: [[count]]']);
+
+// Watcher array with custom data source
+Div(['Name: [[name]]', customData]);
+
+// Props and text child
 Div({class: 'text'}, 'test');
 
-// props and array children
-Div({class: 'text'}, [
+// Props and number child
+Div({class: 'counter'}, 42);
+
+// Props and array children
+Div({class: 'container'}, [
     Div('test'),
     Div('test')
 ]);
+
+// Props with watch directive in props
+Div({
+    class: 'text',
+    watch: ['[[count]]']
+});
+
+// Props with watcher array as children (automatically becomes watch directive)
+Div({class: 'text'}, ['Count: [[count]]']);
 ```
 
 ### Example of Atom Utilization
@@ -121,11 +181,12 @@ Section([
 ```
 
 ## Directives
-Atoms have access to directives to make them more poeerful. Directives are functions that can be called on an atom to actions set by the directive. The directive is called by calling the proprety name and passing the value to the directive.
+Atoms have access to directives to make them more powerful. Directives are functions that can be called on an atom to perform actions set by the directive. The directive is called by setting the property name and passing the value to the directive.
 
+### Common Directives in Atoms
 ```javascript
 {
-    // data binding
+    // data binding (two-way)
     bind: 'count',
 
     // data watching and layout updating
@@ -137,6 +198,53 @@ Atoms have access to directives to make them more poeerful. Directives are funct
             :
             Login();
         }
-    ]
+    ],
+
+    // cache element for later access
+    cache: 'buttonRef',
+
+    // element lifecycle hooks
+    onCreated: (ele, parent) => {
+        // called when element is added to DOM
+    },
+    onDestroyed: (ele, parent) => {
+        // called before element is removed from DOM
+    }
 }
 ```
+
+## Watch Directive for Reactive Text
+Atoms support the `watch` directive for reactive text content and attributes. This is particularly useful when you want atoms to display dynamic data using watcher syntax.
+
+### Using Watch Directive
+The watch directive accepts a watcher array and automatically updates the atom's content when the watched data changes.
+
+```javascript
+// Watch directive with watcher array
+const Count = Atom((props, children) => ({
+    tag: 'span',
+    ...props,
+    children
+}));
+
+// Using watch directive - option 1: pass watcher array as children
+Count(['Count: [[count]]']);
+
+// Using watch directive - option 2: explicit watch property
+Count({
+    watch: ['Count: [[count]]'],
+    class: 'counter'
+});
+
+// Using watch directive - option 3: watcher array with custom data
+Count({
+    watch: ['Count: [[count]]', customData],
+    class: 'counter'
+});
+```
+
+### Watch Directive Behavior
+- When a watcher array is passed as the first argument to an atom, it's automatically converted to a `watch` directive
+- The watch directive works with the [[property]] syntax to bind to data sources
+- Supports custom data sources by passing them in the watcher array
+- Works seamlessly with nested properties: `[[user.profile.name]]`
