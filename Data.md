@@ -153,6 +153,48 @@ Reversion to the previous state is possible prior to committing changes.
 data.revert();
 ```
 
+## Resume Behavior in Persisted Components
+
+When a parent route or component is configured with `persist: true`, child
+component data is preserved across deactivate/reactivate cycles. On reactivation
+the framework merges the **persisted** stage onto the **fresh** `Data` instance
+returned by `setData()` (or by `{ data: localVar }` in a layout).
+
+### Default merge policy
+Persisted non-`null` values win on changed keys. `null`/`undefined` persisted
+values are ignored so async refetches can repopulate them. This is correct for
+"UI state that should survive navigation" (active tab, scroll position, filter
+selection, expanded panels).
+
+### When the default is wrong: entity-bound data
+If a route is parameterized (e.g. `/user/:id`) and the persisted child carries
+state tied to the previous entity (e.g. `isBlocked`, `displayName`), merging
+persisted onto fresh will leak User A's state into User B's view.
+
+Opt out per-instance:
+
+```javascript
+setData() {
+    const data = new Data({ isBlocked: false, displayName: '' });
+    data.refreshState(); // fresh wins; persisted only fills missing keys
+    return data;
+}
+```
+
+### When you want full retention
+For state that should be authoritatively persisted (including `null` clears):
+
+```javascript
+data.retainState(); // persisted wins for every key, including nulls
+```
+
+### Why this matters with `{ data: localVar }`
+Layouts using `Div({ data: uiState }, [...])` create a temp component whose
+`setData()` returns the closure variable. Each rebuild constructs a fresh
+`Data`, but the framework still merges the persisted prior stage onto it so
+e.g. `activeFilter: 'document'` survives navigation. The merge requires an
+active persist chain (`persist: true` on an ancestor route/component).
+
 ## Data Scoping
 Scoping facilitates localized path referencing within deeply nested data, streamlining binding and manipulation.
 

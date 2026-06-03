@@ -397,7 +397,7 @@ A child component can add additional keys to the current context without overrid
  * Adds a branch to the current context.
  *
  * @param {object|null} context The current context if set
- * @return {array}
+ * @return {Array<any>}
 */
 addContext(context)
 {
